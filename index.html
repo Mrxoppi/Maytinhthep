@@ -294,7 +294,30 @@ const shapes={
   pipe:{fields:[{id:'od',label:'Đường kính ngoài OD'},{id:'t',label:'Độ dày thành t'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const od=v.od*uf/10,t=v.t*uf/10,l=v.l*uf/10,id=od-2*t;if(id<=0)return null;return{vol:Math.PI*((od/2)**2-(id/2)**2)*l,desc:`π × ((OD/2)² − (ID/2)²) × L\nID = OD − 2t = ${fmt(id*10)} mm\n`}}},
   square:{fields:[{id:'a',label:'Cạnh A'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const a=v.a*uf/10,l=v.l*uf/10;return{vol:a*a*l,desc:`A² × L = ${fmt(v.a*uf)}² × ${fmt(v.l*uf)} mm\n`}}},
   rect:{fields:[{id:'w',label:'Chiều rộng W'},{id:'h',label:'Chiều cao H'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const w=v.w*uf/10,h=v.h*uf/10,l=v.l*uf/10;return{vol:w*h*l,desc:`W × H × L = ${fmt(v.w*uf)} × ${fmt(v.h*uf)} × ${fmt(v.l*uf)} mm\n`}}},
-  hex:{fields:[{id:'s',label:'Cạnh nội tiếp S'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const s=v.s*uf/10,l=v.l*uf/10;return{vol:(3*Math.sqrt(3)/2)*s*s*l,desc:`(3√3/2) × S² × L\n= 2.5981 × ${fmt(v.s*uf)}² × ${fmt(v.l*uf)} mm\n`}}},
+  hex:{
+  fields:[
+    {id:'s',label:'Khoảng cách qua mặt phẳng S'},
+    {id:'l',label:'Chiều dài L'}
+  ],
+  calc:(v,uf)=>{
+    // S là khoảng cách qua mặt phẳng (across flats)
+    const s = v.s * uf / 10; // mm → cm
+    const l = v.l * uf / 10;
+
+    // ✅ Công thức đúng cho thép lục giác
+    // A = (√3 / 2) × S²
+    // V = A × L
+    const vol = (Math.sqrt(3) / 2) * s * s * l;
+
+    return {
+      vol: vol,
+      desc:
+`(√3 / 2) × S² × L
+= 0.866025 × ${fmt(v.s*uf)}² × ${fmt(v.l*uf)} mm`
+    };
+  }
+},
+
   plate:{fields:[{id:'w',label:'Chiều rộng W'},{id:'t',label:'Chiều dày T'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const w=v.w*uf/10,t=v.t*uf/10,l=v.l*uf/10;return{vol:w*t*l,desc:`W × T × L = ${fmt(v.w*uf)} × ${fmt(v.t*uf)} × ${fmt(v.l*uf)} mm\n`}}},
   angle:{fields:[{id:'a',label:'Cạnh A'},{id:'b',label:'Cạnh B'},{id:'t',label:'Độ dày t'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const a=v.a*uf/10,b=v.b*uf/10,t=v.t*uf/10,l=v.l*uf/10;if(t>=a||t>=b)return null;return{vol:(a+b-t)*t*l,desc:`(A + B − t) × t × L\n= (${fmt(v.a*uf)} + ${fmt(v.b*uf)} − ${fmt(v.t*uf)}) × ${fmt(v.t*uf)} × ${fmt(v.l*uf)} mm\n`}}},
   ubeam:{fields:[{id:'w',label:'Chiều rộng W'},{id:'h',label:'Chiều cao H'},{id:'t',label:'Độ dày t'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const w=v.w*uf/10,h=v.h*uf/10,t=v.t*uf/10,l=v.l*uf/10;if(2*t>=w)return null;return{vol:(2*h*t+(w-2*t)*t)*l,desc:`(2H×t + (W−2t)×t) × L\nW=${fmt(v.w*uf)}, H=${fmt(v.h*uf)}, t=${fmt(v.t*uf)} mm\n`}}}
