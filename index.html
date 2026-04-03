@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Máy Tính Trọng Lượng Kim Loại</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0eff0;--surface:#ffffff;--surface2:#f5f4f5;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.2);
+  --text:#18181a;--text2:#5f5f66;--text3:#9898a0;
+  --blue:#1a6abf;--blue-bg:#e8f1fb;--blue-dark:#134e8f;
+  --green:#1a7a4a;--radius:8px;--radius-lg:14px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#111113;--surface:#1e1e21;--surface2:#26262a;
+    --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.18);
+    --text:#f0f0f5;--text2:#9090a0;--text3:#55555f;
+    --blue:#5599dd;--blue-bg:rgba(26,106,191,0.15);--blue-dark:#7ab3e8;
+    --green:#3db374;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:0.5px solid var(--border);padding:0 1.25rem;height:52px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.topbar-icon{width:30px;height:30px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.topbar h1{font-size:14px;font-weight:600;color:var(--text)}
+.topbar .badge{font-size:10px;color:var(--text3);background:var(--surface2);border:0.5px solid var(--border);border-radius:4px;padding:2px 6px;margin-left:4px}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 52px)}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:0.5px solid var(--border);padding:1rem;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+
+/* MAIN */
+.main{padding:1rem;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+
+/* CARDS */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem}
+.card-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
+
+/* SHAPE */
+.shape-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.shape-btn{background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--radius);padding:7px 2px 5px;cursor:pointer;text-align:center;transition:all .13s;user-select:none}
+.shape-btn:hover{border-color:var(--border2)}
+.shape-btn.active{background:var(--blue-bg);border:2px solid var(--blue)}
+.shape-btn svg{display:block;margin:0 auto 3px;color:var(--text3)}
+.shape-btn.active svg{color:var(--blue)}
+.shape-label{font-size:9px;color:var(--text3);line-height:1.2}
+.shape-btn.active .shape-label{color:var(--blue);font-weight:600}
+
+/* MATERIAL */
+.mat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.mat-btn{background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 3px;cursor:pointer;text-align:center;transition:all .13s;user-select:none}
+.mat-btn:hover{border-color:var(--border2)}
+.mat-btn.active{background:var(--blue-bg);border:2px solid var(--blue)}
+.mat-name{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:1px}
+.mat-density{font-size:9px;color:var(--text3)}
+.mat-btn.active .mat-name{color:var(--blue)}
+.mat-btn.active .mat-density{color:var(--blue);opacity:.7}
+
+/* UNIT */
+.unit-row{display:flex;gap:5px}
+.unit-btn{flex:1;background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--radius);padding:6px;cursor:pointer;font-size:12px;font-weight:500;color:var(--text2);text-align:center;transition:all .13s;user-select:none}
+.unit-btn:hover{border-color:var(--border2)}
+.unit-btn.active{background:var(--blue-bg);border:2px solid var(--blue);color:var(--blue);font-weight:700}
+
+/* INPUTS */
+.inputs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.input-group{display:flex;flex-direction:column;gap:4px}
+.input-group label{font-size:11px;color:var(--text2);font-weight:500}
+.input-group input{width:100%;height:40px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--surface2);color:var(--text);padding:0 10px;font-size:16px;font-weight:500;outline:none;transition:border-color .13s,box-shadow .13s;-moz-appearance:textfield}
+.input-group input::-webkit-outer-spin-button,.input-group input::-webkit-inner-spin-button{-webkit-appearance:none}
+.input-group input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,106,191,.12);background:var(--surface)}
+
+/* RESULT HERO */
+.result-hero{background:var(--blue);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;color:#fff}
+.result-hero .rlabel{font-size:10px;opacity:.7;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.result-hero .big-num{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.result-hero .unit{font-size:22px;font-weight:400;opacity:.8;margin-left:5px}
+.result-hero .rsub{font-size:11px;opacity:.6;margin-top:5px}
+
+/* MINI CARDS */
+.result-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.result-mini{background:var(--surface2);border-radius:var(--radius);padding:10px 12px;border:0.5px solid var(--border)}
+.mini-label{font-size:10px;color:var(--text3);margin-bottom:3px;font-weight:500}
+.mini-val{font-size:17px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.mini-unit{font-size:10px;color:var(--text3)}
+
+/* FORMULA */
+.formula-box{background:var(--surface2);border-left:3px solid var(--blue);border-radius:0 var(--radius) var(--radius) 0;padding:10px 12px;font-size:11.5px;color:var(--text2);font-family:'Courier New',Consolas,monospace;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+
+/* CONVERTER */
+.conv-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.conv-field{display:flex;flex-direction:column;gap:4px}
+.conv-field label{font-size:11px;color:var(--text2);font-weight:500}
+.conv-field input{width:100%;height:42px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--surface2);color:var(--text);padding:0 10px;font-size:16px;font-weight:600;outline:none;-moz-appearance:textfield;transition:border-color .13s,box-shadow .13s}
+.conv-field input::-webkit-outer-spin-button,.conv-field input::-webkit-inner-spin-button{-webkit-appearance:none}
+.conv-field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,106,191,.12);background:var(--surface)}
+.conv-arrow{display:flex;align-items:center;justify-content:center;height:42px;font-size:18px;color:var(--text3)}
+.conv-note{font-size:11px;color:var(--text3);margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border)}
+.conv-note b{color:var(--blue);font-weight:600}
+
+/* HISTORY */
+.history-list{display:flex;flex-direction:column;gap:5px}
+.history-item{display:flex;justify-content:space-between;align-items:center;background:var(--surface2);border-radius:var(--radius);padding:7px 10px;gap:8px}
+.history-desc{color:var(--text2);flex:1;font-size:11px;line-height:1.4}
+.history-val{font-weight:700;color:var(--text);white-space:nowrap;font-size:13px}
+.empty-msg{font-size:12px;color:var(--text3);text-align:center;padding:8px 0}
+
+/* BUTTONS */
+.btn-save{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--green);color:#fff;border:none;border-radius:var(--radius);padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .13s;margin-top:10px;width:100%}
+.btn-save:hover{opacity:.88}
+.btn-save:disabled{opacity:.35;cursor:not-allowed}
+.btn-clear{background:transparent;border:0.5px solid var(--border);border-radius:var(--radius);padding:5px 12px;font-size:11px;color:var(--text3);cursor:pointer;transition:all .13s;margin-top:8px;display:block}
+.btn-clear:hover{border-color:var(--border2);color:var(--text)}
+
+/* RESPONSIVE MOBILE */
+@media(max-width:768px){
+  .layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .sidebar{border-right:none;border-bottom:0.5px solid var(--border);padding:.75rem;gap:12px}
+  .main{padding:.75rem;gap:8px}
+  .result-hero .big-num{font-size:36px}
+  .result-row{grid-template-columns:repeat(3,1fr)}
+  .topbar h1{font-size:13px}
+}
+@media(max-width:400px){
+  .shape-label{font-size:8px}
+  .mat-name{font-size:10px}
+  .result-hero .big-num{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-icon">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><rect x="1" y="5" width="14" height="8" rx="1.5"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="4" y1="2" x2="12" y2="2"/></svg>
+  </div>
+  <h1>Máy Tính Trọng Lượng Kim Loại</h1>
+  <span class="badge">offline</span>
+</div>
+
+<div class="layout">
+
+  <!-- ═══ SIDEBAR TRÁI ═══ -->
+  <div class="sidebar">
+
+    <div>
+      <div class="card-title">Hình dạng</div>
+      <div class="shape-grid" id="shapeGrid">
+        <div class="shape-btn active" data-shape="round">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="14" r="10"/><line x1="14" y1="4" x2="14" y2="24" stroke-dasharray="3,2"/></svg>
+          <div class="shape-label">Tròn đặc</div>
+        </div>
+        <div class="shape-btn" data-shape="pipe">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="14" r="10"/><circle cx="14" cy="14" r="5"/></svg>
+          <div class="shape-label">Ống tròn</div>
+        </div>
+        <div class="shape-btn" data-shape="square">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="20" height="20" rx="1"/></svg>
+          <div class="shape-label">Vuông đặc</div>
+        </div>
+        <div class="shape-btn" data-shape="rect">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="24" height="14" rx="1"/></svg>
+          <div class="shape-label">Chữ nhật</div>
+        </div>
+        <div class="shape-btn" data-shape="hex">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><polygon points="14,3 25,9 25,19 14,25 3,19 3,9"/></svg>
+          <div class="shape-label">Lục giác</div>
+        </div>
+        <div class="shape-btn" data-shape="plate">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="24" height="10" rx="1"/></svg>
+          <div class="shape-label">Tấm phẳng</div>
+        </div>
+        <div class="shape-btn" data-shape="angle">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,4 4,24 24,24"/></svg>
+          <div class="shape-label">Thép góc L</div>
+        </div>
+        <div class="shape-btn" data-shape="ubeam">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,4 4,24 24,24 24,4"/></svg>
+          <div class="shape-label">Thép U</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card-title">Vật liệu (g/cm³)</div>
+      <div class="mat-grid" id="matGrid">
+        <div class="mat-btn active" data-density="7850"><div class="mat-name">Thép CT</div><div class="mat-density">7.850</div></div>
+        <div class="mat-btn" data-density="7930"><div class="mat-name">Inox 304</div><div class="mat-density">7.930</div></div>
+        <div class="mat-btn" data-density="7980"><div class="mat-name">Inox 316</div><div class="mat-density">7.980</div></div>
+        <div class="mat-btn" data-density="2700"><div class="mat-name">Nhôm</div><div class="mat-density">2.700</div></div>
+        <div class="mat-btn" data-density="8900"><div class="mat-name">Đồng đỏ</div><div class="mat-density">8.900</div></div>
+        <div class="mat-btn" data-density="8500"><div class="mat-name">Đồng thau</div><div class="mat-density">8.500</div></div>
+        <div class="mat-btn" data-density="7200"><div class="mat-name">Gang</div><div class="mat-density">7.200</div></div>
+        <div class="mat-btn" data-density="4500"><div class="mat-name">Titan</div><div class="mat-density">4.500</div></div>
+        <div class="mat-btn" data-density="8908"><div class="mat-name">Niken</div><div class="mat-density">8.908</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card-title">Đơn vị kích thước</div>
+      <div class="unit-row" id="unitRow">
+        <div class="unit-btn active" data-unit="mm">mm</div>
+        <div class="unit-btn" data-unit="cm">cm</div>
+        <div class="unit-btn" data-unit="m">m</div>
+        <div class="unit-btn" data-unit="inch">inch</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ MAIN PHẢI ═══ -->
+  <div class="main">
+
+    <!-- Kích thước -->
+    <div class="card">
+      <div class="card-title" id="inputsTitle">Kích thước (mm)</div>
+      <div class="inputs-grid" id="inputsGrid"></div>
+    </div>
+
+    <!-- Kết quả lớn -->
+    <div class="result-hero">
+      <div class="rlabel">Khối lượng 1 cây / cái</div>
+      <div><span class="big-num" id="resKg">—</span><span class="unit">kg</span></div>
+      <div class="rsub" id="resSub"></div>
+    </div>
+
+    <!-- 3 mini cards -->
+    <div class="result-row">
+      <div class="result-mini">
+        <div class="mini-label">Thể tích</div>
+        <div class="mini-val" id="resVol">—</div>
+        <div class="mini-unit">cm³</div>
+      </div>
+      <div class="result-mini">
+        <div class="mini-label">Quy đổi tấn</div>
+        <div class="mini-val" id="resTon">—</div>
+        <div class="mini-unit">tấn</div>
+      </div>
+      <div class="result-mini">
+        <div class="mini-label">Quy đổi gram</div>
+        <div class="mini-val" id="resGram">—</div>
+        <div class="mini-unit">g</div>
+      </div>
+    </div>
+
+    <!-- Chuyển đổi -->
+    <div class="card">
+      <div class="card-title">Chuyển đổi số lượng ↔ khối lượng</div>
+      <div class="conv-grid">
+        <div class="conv-field">
+          <label>Số lượng (cây / cái)</label>
+          <input type="number" id="convQty" min="0" step="any" placeholder="Nhập số cây...">
+        </div>
+        <div class="conv-arrow">⇄</div>
+        <div class="conv-field">
+          <label>Khối lượng tổng (kg)</label>
+          <input type="number" id="convKg" min="0" step="any" placeholder="Nhập số kg...">
+        </div>
+      </div>
+      <div class="conv-note" id="convNote">Tính kích thước trước để kích hoạt chuyển đổi</div>
+    </div>
+
+    <!-- Công thức -->
+    <div class="card">
+      <div class="card-title">Công thức tính</div>
+      <div class="formula-box" id="formulaBox">Nhập kích thước để xem công thức...</div>
+      <button class="btn-save" id="btnSave" disabled onclick="saveToHistory()">＋ Lưu vào lịch sử</button>
+    </div>
+
+    <!-- Lịch sử -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div class="card-title" style="margin-bottom:0">Lịch sử tính</div>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-msg">Chưa có kết quả nào được lưu</div>
+      </div>
+      <button class="btn-clear" id="btnClear" onclick="clearHistory()" style="display:none">Xóa tất cả</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const shapes={
+  round:{fields:[{id:'d',label:'Đường kính D'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const d=v.d*uf/10,l=v.l*uf/10;return{vol:Math.PI*(d/2)**2*l,desc:`π × (D/2)² × L\n= π × (${fmt(v.d*uf)}/2)² × ${fmt(v.l*uf)} mm\n`}}},
+  pipe:{fields:[{id:'od',label:'Đường kính ngoài OD'},{id:'t',label:'Độ dày thành t'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const od=v.od*uf/10,t=v.t*uf/10,l=v.l*uf/10,id=od-2*t;if(id<=0)return null;return{vol:Math.PI*((od/2)**2-(id/2)**2)*l,desc:`π × ((OD/2)² − (ID/2)²) × L\nID = OD − 2t = ${fmt(id*10)} mm\n`}}},
+  square:{fields:[{id:'a',label:'Cạnh A'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const a=v.a*uf/10,l=v.l*uf/10;return{vol:a*a*l,desc:`A² × L = ${fmt(v.a*uf)}² × ${fmt(v.l*uf)} mm\n`}}},
+  rect:{fields:[{id:'w',label:'Chiều rộng W'},{id:'h',label:'Chiều cao H'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const w=v.w*uf/10,h=v.h*uf/10,l=v.l*uf/10;return{vol:w*h*l,desc:`W × H × L = ${fmt(v.w*uf)} × ${fmt(v.h*uf)} × ${fmt(v.l*uf)} mm\n`}}},
+  hex:{fields:[{id:'s',label:'Cạnh nội tiếp S'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const s=v.s*uf/10,l=v.l*uf/10;return{vol:(3*Math.sqrt(3)/2)*s*s*l,desc:`(3√3/2) × S² × L\n= 2.5981 × ${fmt(v.s*uf)}² × ${fmt(v.l*uf)} mm\n`}}},
+  plate:{fields:[{id:'w',label:'Chiều rộng W'},{id:'t',label:'Chiều dày T'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const w=v.w*uf/10,t=v.t*uf/10,l=v.l*uf/10;return{vol:w*t*l,desc:`W × T × L = ${fmt(v.w*uf)} × ${fmt(v.t*uf)} × ${fmt(v.l*uf)} mm\n`}}},
+  angle:{fields:[{id:'a',label:'Cạnh A'},{id:'b',label:'Cạnh B'},{id:'t',label:'Độ dày t'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const a=v.a*uf/10,b=v.b*uf/10,t=v.t*uf/10,l=v.l*uf/10;if(t>=a||t>=b)return null;return{vol:(a+b-t)*t*l,desc:`(A + B − t) × t × L\n= (${fmt(v.a*uf)} + ${fmt(v.b*uf)} − ${fmt(v.t*uf)}) × ${fmt(v.t*uf)} × ${fmt(v.l*uf)} mm\n`}}},
+  ubeam:{fields:[{id:'w',label:'Chiều rộng W'},{id:'h',label:'Chiều cao H'},{id:'t',label:'Độ dày t'},{id:'l',label:'Chiều dài L'}],calc:(v,uf)=>{const w=v.w*uf/10,h=v.h*uf/10,t=v.t*uf/10,l=v.l*uf/10;if(2*t>=w)return null;return{vol:(2*h*t+(w-2*t)*t)*l,desc:`(2H×t + (W−2t)×t) × L\nW=${fmt(v.w*uf)}, H=${fmt(v.h*uf)}, t=${fmt(v.t*uf)} mm\n`}}}
+};
+const unitFactors={mm:1,cm:10,m:1000,inch:25.4};
+const shapeNames={round:'Tròn đặc',pipe:'Ống tròn',square:'Vuông đặc',rect:'Chữ nhật',hex:'Lục giác',plate:'Tấm phẳng',angle:'Thép góc L',ubeam:'Thép U'};
+let currentShape='round',currentDensity=7850,currentUnit='mm';
+let inputValues={},lastKg=null,convLock=false;
+let history=[];try{history=JSON.parse(localStorage.getItem('mwc_h')||'[]')}catch(e){}
+
+function fmt(n){return parseFloat(n.toFixed(4)).toString()}
+function fmtKg(kg){return kg>=1000?kg.toFixed(1):kg>=100?kg.toFixed(2):kg>=1?kg.toFixed(4):kg.toFixed(6)}
+
+function renderInputs(){
+  const fields=shapes[currentShape].fields;
+  document.getElementById('inputsTitle').textContent=`Kích thước (${currentUnit})`;
+  const cols=fields.length<=2?fields.length:2;
+  const grid=document.getElementById('inputsGrid');
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  grid.innerHTML=fields.map(f=>`<div class="input-group"><label>${f.label} (${currentUnit})</label><input type="number" min="0" step="any" id="inp_${f.id}" placeholder="0" value="${inputValues[f.id]||''}"></div>`).join('');
+  fields.forEach(f=>{document.getElementById(`inp_${f.id}`).addEventListener('input',e=>{inputValues[f.id]=parseFloat(e.target.value)||0;calculate()})});
+  calculate();
+}
+
+function setEmpty(){
+  ['resKg','resVol','resTon','resGram'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('resSub').textContent='';
+  document.getElementById('formulaBox').textContent='Nhập kích thước để xem công thức...';
+  document.getElementById('btnSave').disabled=true;
+  lastKg=null;updateConvNote();
+}
+
+function calculate(){
+  const fields=shapes[currentShape].fields;
+  const v={};let ok=true;
+  fields.forEach(f=>{v[f.id]=inputValues[f.id]||0;if(v[f.id]<=0)ok=false});
+  if(!ok){setEmpty();return}
+  const uf=unitFactors[currentUnit];
+  const res=shapes[currentShape].calc(v,uf);
+  if(!res){document.getElementById('formulaBox').textContent='Kích thước không hợp lệ';document.getElementById('resKg').textContent='Lỗi';lastKg=null;document.getElementById('btnSave').disabled=true;updateConvNote();return}
+  const vol=res.vol,rho=currentDensity/1000,kg=vol*rho/1000;
+  lastKg=kg;
+  document.getElementById('resKg').textContent=fmtKg(kg);
+  document.getElementById('resSub').textContent=`= ${(kg/1000).toFixed(6)} tấn  ·  ${(kg*1000).toFixed(2)} g`;
+  document.getElementById('resVol').textContent=vol.toFixed(3);
+  document.getElementById('resTon').textContent=(kg/1000).toFixed(6);
+  document.getElementById('resGram').textContent=(kg*1000).toFixed(2);
+  document.getElementById('formulaBox').textContent=`V = ${res.desc}= ${vol.toFixed(6)} cm³\n\nm = V × ρ = ${vol.toFixed(6)} × ${rho.toFixed(3)} g/cm³ / 1000\nm = ${kg.toFixed(6)} kg`;
+  document.getElementById('btnSave').disabled=false;
+  updateConvNote();convFromQty();
+}
+
+function updateConvNote(){
+  const note=document.getElementById('convNote');
+  note.innerHTML=lastKg!==null?`1 cây = <b>${fmtKg(lastKg)} kg</b> · Nhập một ô, ô kia tự tính`:'Tính kích thước trước để kích hoạt chuyển đổi';
+}
+
+function convFromQty(){
+  if(convLock||lastKg===null)return;convLock=true;
+  const qty=parseFloat(document.getElementById('convQty').value);
+  const el=document.getElementById('convKg');
+  if(!isNaN(qty)&&qty>=0){const t=qty*lastKg;el.value=t>=100?t.toFixed(3):t.toFixed(5)}else el.value='';
+  convLock=false;
+}
+function convFromKg(){
+  if(convLock||lastKg===null)return;convLock=true;
+  const kg=parseFloat(document.getElementById('convKg').value);
+  const el=document.getElementById('convQty');
+  if(!isNaN(kg)&&kg>=0&&lastKg>0)el.value=(kg/lastKg).toFixed(4);else el.value='';
+  convLock=false;
+}
+
+function saveToHistory(){
+  if(lastKg===null)return;
+  const fields=shapes[currentShape].fields;
+  const dims=fields.map(f=>`${f.id.toUpperCase()}=${inputValues[f.id]||0}${currentUnit}`).join(', ');
+  const matName=document.querySelector('.mat-btn.active .mat-name').textContent;
+  history.unshift({desc:`${shapeNames[currentShape]} · ${matName} · ${dims}`,kg:lastKg,time:new Date().toLocaleTimeString('vi-VN')});
+  if(history.length>20)history=history.slice(0,20);
+  try{localStorage.setItem('mwc_h',JSON.stringify(history))}catch(e){}
+  renderHistory();
+}
+function renderHistory(){
+  const list=document.getElementById('historyList'),btn=document.getElementById('btnClear');
+  if(!history.length){list.innerHTML='<div class="empty-msg">Chưa có kết quả nào được lưu</div>';btn.style.display='none';return}
+  btn.style.display='block';
+  list.innerHTML=history.map(h=>`<div class="history-item"><div class="history-desc">${h.time} — ${h.desc}</div><div class="history-val">${fmtKg(h.kg)} kg</div></div>`).join('');
+}
+function clearHistory(){history=[];try{localStorage.removeItem('mwc_h')}catch(e){}renderHistory()}
+
+document.getElementById('shapeGrid').addEventListener('click',e=>{const b=e.target.closest('.shape-btn');if(!b)return;document.querySelectorAll('.shape-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentShape=b.dataset.shape;inputValues={};renderInputs()});
+document.getElementById('matGrid').addEventListener('click',e=>{const b=e.target.closest('.mat-btn');if(!b)return;document.querySelectorAll('.mat-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentDensity=parseInt(b.dataset.density);calculate()});
+document.getElementById('unitRow').addEventListener('click',e=>{const b=e.target.closest('.unit-btn');if(!b)return;document.querySelectorAll('.unit-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentUnit=b.dataset.unit;renderInputs()});
+document.getElementById('convQty').addEventListener('input',convFromQty);
+document.getElementById('convKg').addEventListener('input',convFromKg);
+
+renderInputs();renderHistory();
+</script>
+</body>
+</html>
